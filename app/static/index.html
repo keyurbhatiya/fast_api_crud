@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --surface: #1f2937;
+            --surface-hover: #374151;
+            --accent: #8b5cf6;
+            --accent-hover: #a78bfa;
+            --cyan: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --border: #374151;
+            --glow: rgba(139, 92, 246, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Layout */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            background-opacity: 0.8;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-icon {
+            font-size: 1.8rem;
+            -webkit-text-fill-color: initial;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #7c3aed);
+            color: #fff;
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+            transform: translateY(-1px);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--surface);
+            border-color: var(--text-secondary);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background-color: var(--surface);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .role-pill {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            text-transform: uppercase;
+        }
+
+        .role-member { background-color: var(--cyan); color: var(--bg-primary); }
+        .role-librarian { background-color: var(--warning); color: var(--bg-primary); }
+        .role-admin { background-color: var(--accent); color: white; }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab:hover, .tab.active {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            border-bottom-color: var(--accent);
+        }
+
+        /* Views */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        /* Search Filter Section */
+        .filter-panel {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .input-control {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .input-control:focus {
+            border-color: var(--accent);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            user-select: none;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            padding-top: 1.2rem;
+        }
+
+        .checkbox-group input {
+            accent-color: var(--accent);
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Cards Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.1);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--accent), var(--cyan));
+        }
+
+        .card-header {
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            line-height: 1.3;
+        }
+
+        .card-author {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            margin-bottom: 1rem;
+            padding: 0.5rem 0;
+            border-top: 1px dashed var(--border);
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .copies-bar {
+            width: 100%;
+            height: 6px;
+            background-color: var(--surface);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .copies-progress {
+            height: 100%;
+            background: linear-gradient(to right, var(--cyan), var(--success));
+            width: 0%;
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 10%;
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--accent), transparent);
+        }
+
+        .stat-val {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin: 0.5rem 0;
+        }
+
+        .stat-lbl {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        /* Split Screen Librarian Panels */
+        .split-panels {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .panel {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        .panel h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+            color: var(--cyan);
+        }
+
+        /* Table Design */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .custom-table th {
+            background-color: var(--surface);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .custom-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .custom-table tr:hover td {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Modal styling */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(5px);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 450px;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal h2 {
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .modal form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .modal-footer {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .modal-footer span {
+            color: var(--accent);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            background-color: var(--surface);
+            color: var(--text-primary);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 280px;
+            max-width: 400px;
+            animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border);
+        }
+
+        .toast-success { border-left-color: var(--success); }
+        .toast-error { border-left-color: var(--danger); }
+        .toast-info { border-left-color: var(--cyan); }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <div class="logo">
+            <span class="logo-icon">📚</span>
+            <span>LibVibe</span>
+        </div>
+        <div class="nav-links" id="authNav">
+            <!-- Rendered Dynamically via JS -->
+            <button class="btn btn-secondary" onclick="openModal('loginModal')">Login</button>
+            <button class="btn btn-primary" onclick="openModal('registerModal')">Register</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Tabs Section -->
+        <nav class="tabs">
+            <div class="tab active" onclick="switchView('catalogView', this)">📚 Catalog</div>
+            <div id="accountTab" class="tab" style="display: none;" onclick="switchView('accountView', this)">👤 My Account</div>
+            <div id="librarianTab" class="tab" style="display: none;" onclick="switchView('librarianView', this)">⚙️ Librarian Panel</div>
+        </nav>
+
+        <!-- VIEW A: Book Catalog -->
+        <section id="catalogView" class="view-section active">
+            <div class="filter-panel">
+                <div class="form-group" style="flex: 2;">
+                    <label for="searchInput">Search Title / Author / ISBN</label>
+                    <input type="text" id="searchInput" class="input-control" placeholder="Search..." oninput="fetchBooks()">
+                </div>
+                <div class="form-group">
+                    <label for="categoryFilter">Category</label>
+                    <select id="categoryFilter" class="input-control" onchange="fetchBooks()">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="availableCheck" onchange="fetchBooks()">
+                    <label for="availableCheck">Only Available Copies</label>
+                </div>
+            </div>
+            
+            <div class="grid" id="booksGrid">
+                <!-- Books injected dynamically -->
+            </div>
+        </section>
+
+        <!-- VIEW B: Member Account Profile -->
+        <section id="accountView" class="view-section">
+            <div class="panel" style="margin-bottom: 2rem;">
+                <h3>Active Borrowed Books</h3>
+                <div class="grid" id="activeBorrowsGrid">
+                    <!-- Renders current active borrows -->
+                </div>
+            </div>
+            <div class="panel">
+                <h3>My Borrowing History</h3>
+                <div class="table-container">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Book ID</th>
+                                <th>Issued Date</th>
+                                <th>Due Date</th>
+                                <th>Return Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="borrowHistoryTable">
+                            <!-- Injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW C: Librarian/Admin Panel -->
+        <section id="librarianView" class="view-section">
+            <!-- General Aggregations -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-val" id="statBooks">0</div>
+                    <div class="stat-lbl">Total Book Copies</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="statMembers">0</div>
+                    <div class="stat-lbl">Active Members</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="statActive">0</div>
+                    <div class="stat-lbl">Active Borrowings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="statOverdue">0</div>
+                    <div class="stat-lbl">Overdue Items</div>
+                </div>
+            </div>
+
+            <div class="split-panels">
+                <!-- Add Book Form -->
+                <div class="panel">
+                    <h3>Add New Book</h3>
+                    <form id="addBookForm" onsubmit="handleAddBook(event)">
+                        <div class="form-group">
+                            <label>Title</label>
+                            <input type="text" id="addBookTitle" class="input-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Author</label>
+                            <input type="text" id="addBookAuthor" class="input-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>ISBN</label>
+                            <input type="text" id="addBookIsbn" class="input-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Pages</label>
+                            <input type="number" id="addBookPages" class="input-control" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Total Copies</label>
+                            <input type="number" id="addBookCopies" class="input-control" value="1" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="addBookCategory" class="input-control" required>
+                                <option value="">Select Category</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Save Book</button>
+                    </form>
+                </div>
+
+                <!-- Add Category Form -->
+                <div class="panel">
+                    <h3>Add New Category</h3>
+                    <form id="addCategoryForm" onsubmit="handleAddCategory(event)" style="margin-bottom: 2rem;">
+                        <div class="form-group">
+                            <label>Category Name</label>
+                            <input type="text" id="addCategoryName" class="input-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Save Category</button>
+                    </form>
+
+                    <h3>Most Popular Books</h3>
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Book ID</th>
+                                    <th>Title</th>
+                                    <th>Times Borrowed</th>
+                                </tr>
+                            </thead>
+                            <tbody id="popularBooksTable">
+                                <!-- Injected dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- AUTH MODALS -->
+    <!-- Modal: Login -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('loginModal')">&times;</span>
+            <h2>Welcome Back</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" class="input-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" class="input-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <div class="modal-footer">
+                Don't have an account? <span onclick="switchModal('loginModal', 'registerModal')">Register</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Register -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal('registerModal')">&times;</span>
+            <h2>Create Account</h2>
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="registerName" class="input-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="registerEmail" class="input-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Password (Min 6 chars)</label>
+                    <input type="password" id="registerPassword" class="input-control" minlength="6" required>
+                </div>
+                <div class="form-group">
+                    <label>User Role</label>
+                    <select id="registerRole" class="input-control">
+                        <option value="member">Member</option>
+                        <option value="librarian">Librarian</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Account</button>
+            </form>
+            <div class="modal-footer">
+                Already have an account? <span onclick="switchModal('registerModal', 'loginModal')">Login</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT FRONTEND CONTROLLER -->
+    <script>
+        const API_BASE = "/api/v1";
+        let token = localStorage.getItem("token") || null;
+        let currentUser = null;
+
+        // Init App
+        window.addEventListener("DOMContentLoaded", async () => {
+            if (token) {
+                await fetchCurrentUser();
+            }
+            await fetchCategories();
+            await fetchBooks();
+            updateUIState();
+        });
+
+        // Notifications
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <span>${message}</span>
+                <span style="cursor:pointer;margin-left:1rem;font-weight:bold;" onclick="this.parentElement.remove()">&times;</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Modal Helpers
+        function openModal(id) {
+            document.getElementById(id).classList.add("active");
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove("active");
+        }
+        function switchModal(closeId, openId) {
+            closeModal(closeId);
+            openModal(openId);
+        }
+
+        // View tabs switcher
+        function switchView(viewId, tabElement) {
+            document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+            document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+            
+            document.getElementById(viewId).classList.add("active");
+            tabElement.classList.add("active");
+
+            // Fetch contextual panel data
+            if (viewId === 'accountView') {
+                fetchMemberData();
+            } else if (viewId === 'librarianView') {
+                fetchLibrarianData();
+            }
+        }
+
+        // Fetch user context
+        async function fetchCurrentUser() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/me`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    currentUser = await response.json();
+                } else {
+                    handleLogout();
+                }
+            } catch (err) {
+                console.error("Error loading user context:", err);
+            }
+        }
+
+        // Update UI State based on authorization
+        function updateUIState() {
+            const authNav = document.getElementById("authNav");
+            const accountTab = document.getElementById("accountTab");
+            const librarianTab = document.getElementById("librarianTab");
+
+            if (currentUser) {
+                authNav.innerHTML = `
+                    <div class="user-badge">
+                        <span>👤 <strong>${currentUser.name}</strong></span>
+                        <span class="role-pill role-${currentUser.role}">${currentUser.role}</span>
+                    </div>
+                    <button class="btn btn-secondary btn-danger" onclick="handleLogout()">Logout</button>
+                `;
+                accountTab.style.display = "block";
+                
+                // Show Librarian panel only to admin and librarian roles
+                if (currentUser.role === 'admin' || currentUser.role === 'librarian') {
+                    librarianTab.style.display = "block";
+                } else {
+                    librarianTab.style.display = "none";
+                }
+            } else {
+                authNav.innerHTML = `
+                    <button class="btn btn-secondary" onclick="openModal('loginModal')">Login</button>
+                    <button class="btn btn-primary" onclick="openModal('registerModal')">Register</button>
+                `;
+                accountTab.style.display = "none";
+                librarianTab.style.display = "none";
+                
+                // If currently showing protected view, switch to catalog
+                if (document.getElementById("accountView").classList.contains("active") || 
+                    document.getElementById("librarianView").classList.contains("active")) {
+                    switchView("catalogView", document.querySelectorAll(".tab")[0]);
+                }
+            }
+        }
+
+        // Auth Operations
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById("loginEmail").value;
+            const password = document.getElementById("loginPassword").value;
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    json: true,
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    token = data.access_token;
+                    localStorage.setItem("token", token);
+                    await fetchCurrentUser();
+                    updateUIState();
+                    closeModal("loginModal");
+                    showToast(`Logged in successfully as ${currentUser.name}!`, "success");
+                    await fetchBooks();
+                } else {
+                    showToast(data.detail || "Authentication failed.", "error");
+                }
+            } catch (err) {
+                showToast("Server connection error during login.", "error");
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById("registerName").value;
+            const email = document.getElementById("registerEmail").value;
+            const password = document.getElementById("registerPassword").value;
+            const role = document.getElementById("registerRole").value;
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, email, password, role })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    showToast("Account created successfully! Please login.", "success");
+                    switchModal("registerModal", "loginModal");
+                    document.getElementById("loginEmail").value = email;
+                } else {
+                    showToast(data.detail || "Registration failed.", "error");
+                }
+            } catch (err) {
+                showToast("Server connection error during registration.", "error");
+            }
+        }
+
+        function handleLogout() {
+            token = null;
+            currentUser = null;
+            localStorage.removeItem("token");
+            updateUIState();
+            showToast("Logged out successfully.", "info");
+            fetchBooks();
+        }
+
+        // Fetch Categories
+        async function fetchCategories() {
+            try {
+                const response = await fetch(`${API_BASE}/categories/`);
+                if (response.ok) {
+                    const categories = await response.json();
+                    
+                    const filterSelect = document.getElementById("categoryFilter");
+                    const bookSelect = document.getElementById("addBookCategory");
+
+                    // Clear options except defaults
+                    filterSelect.innerHTML = '<option value="">All Categories</option>';
+                    bookSelect.innerHTML = '<option value="">Select Category</option>';
+
+                    categories.forEach(cat => {
+                        const opt1 = `<option value="${cat.id}">${cat.name}</option>`;
+                        filterSelect.insertAdjacentHTML('beforeend', opt1);
+                        bookSelect.insertAdjacentHTML('beforeend', opt1);
+                    });
+                }
+            } catch (err) {
+                console.error("Error loading categories:", err);
+            }
+        }
+
+        // Fetch Catalog Books
+        async function fetchBooks() {
+            const search = document.getElementById("searchInput").value;
+            const categoryId = document.getElementById("categoryFilter").value;
+            const availableOnly = document.getElementById("availableCheck").checked;
+
+            let url = `${API_BASE}/books/?limit=100`;
+            if (search) url += `&search=${encodeURIComponent(search)}`;
+            if (categoryId) url += `&category_id=${categoryId}`;
+            if (availableOnly) url += `&available_only=true`;
+
+            try {
+                const response = await fetch(url);
+                if (response.ok) {
+                    const books = await response.json();
+                    renderBooksGrid(books);
+                }
+            } catch (err) {
+                console.error("Error loading books:", err);
+            }
+        }
+
+        function renderBooksGrid(books) {
+            const grid = document.getElementById("booksGrid");
+            grid.innerHTML = "";
+
+            if (books.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; color: var(--text-secondary); padding: 3rem 0;">No books match your criteria.</div>`;
+                return;
+            }
+
+            books.forEach(book => {
+                const pct = book.total_copies > 0 ? (book.available_copies / book.total_copies) * 100 : 0;
+                
+                // Find category text by dropdown mapping
+                const catOption = document.querySelector(`#categoryFilter option[value="${book.category_id}"]`);
+                const catName = catOption ? catOption.textContent : "Uncategorized";
+
+                let actionButton = '';
+                if (currentUser) {
+                    if (book.available_copies > 0) {
+                        actionButton = `<button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="borrowBook(${book.id})">Borrow Book</button>`;
+                    } else {
+                        actionButton = `<button class="btn btn-secondary" style="width: 100%; margin-top: 1rem; cursor: not-allowed;" disabled>Out of Stock</button>`;
+                    }
+                } else {
+                    actionButton = `<button class="btn btn-secondary" style="width: 100%; margin-top: 1rem;" onclick="openModal('loginModal')">Login to Borrow</button>`;
+                }
+
+                const cardHtml = `
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title">${book.title}</h4>
+                            <div class="card-author">by ${book.author}</div>
+                        </div>
+                        <div class="card-meta">
+                            <span>🏷️ Category: <strong>${catName}</strong></span>
+                            <span>🔢 ISBN: <code>${book.isbn}</code></span>
+                            <span>📄 Pages: ${book.pages || 'N/A'}</span>
+                            <span>📚 Availability: ${book.available_copies} / ${book.total_copies} copies</span>
+                            <div class="copies-bar">
+                                <div class="copies-progress" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                        <div class="card-footer" style="display:block;">
+                            ${actionButton}
+                        </div>
+                    </div>
+                `;
+                grid.insertAdjacentHTML('beforeend', cardHtml);
+            });
+        }
+
+        // Borrow Book
+        async function borrowBook(bookId) {
+            try {
+                const response = await fetch(`${API_BASE}/borrow/${bookId}`, {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    showToast("Book borrowed successfully! Collect it at the counter.", "success");
+                    await fetchBooks();
+                } else {
+                    showToast(data.detail || "Could not borrow book.", "error");
+                }
+            } catch (err) {
+                showToast("Connection error while borrowing.", "error");
+            }
+        }
+
+        // Member Panel Data (View Active Borrows and History)
+        async function fetchMemberData() {
+            const activeGrid = document.getElementById("activeBorrowsGrid");
+            const historyTable = document.getElementById("borrowHistoryTable");
+
+            activeGrid.innerHTML = "";
+            historyTable.innerHTML = "";
+
+            try {
+                // 1. Get active borrows
+                const activeResp = await fetch(`${API_BASE}/borrow/my-active`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                
+                if (activeResp.ok) {
+                    const actives = await activeResp.json();
+                    if (actives.length === 0) {
+                        activeGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-secondary);">You have no active borrowed books.</div>`;
+                    } else {
+                        // Fetch details for each active borrow record to display book title
+                        for (const active of actives) {
+                            const bookResp = await fetch(`${API_BASE}/books/${active.book_id}`);
+                            const book = bookResp.ok ? await bookResp.json() : { title: `Book #${active.book_id}`, author: "" };
+
+                            const due = new Date(active.due_date).toLocaleDateString();
+                            
+                            const card = `
+                                <div class="card" style="border-color: var(--cyan);">
+                                    <div class="card-header">
+                                        <h4 class="card-title">${book.title}</h4>
+                                        <div class="card-author">${book.author}</div>
+                                    </div>
+                                    <div class="card-meta">
+                                        <span>📅 Issued: ${new Date(active.issued_at).toLocaleDateString()}</span>
+                                        <span style="color: var(--warning);">⏳ Due Date: ${due}</span>
+                                    </div>
+                                    <button class="btn btn-primary" onclick="returnBook(${active.id})">Return Book</button>
+                                </div>
+                            `;
+                            activeGrid.insertAdjacentHTML('beforeend', card);
+                        }
+                    }
+                }
+
+                // 2. Get history
+                const histResp = await fetch(`${API_BASE}/borrow/my-history`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (histResp.ok) {
+                    const history = await histResp.json();
+                    if (history.length === 0) {
+                        historyTable.innerHTML = `<tr><td colspan="5" style="text-align:center;">No borrowing history found.</td></tr>`;
+                    } else {
+                        history.forEach(row => {
+                            const issued = new Date(row.issued_at).toLocaleDateString();
+                            const due = new Date(row.due_date).toLocaleDateString();
+                            const returned = row.returned_at ? new Date(row.returned_at).toLocaleDateString() : "-";
+                            const tr = `
+                                <tr>
+                                    <td>#${row.book_id}</td>
+                                    <td>${issued}</td>
+                                    <td>${due}</td>
+                                    <td>${returned}</td>
+                                    <td><span class="role-pill" style="background-color: ${row.status==='returned' ? 'var(--success)' : 'var(--warning)'}; color: black;">${row.status}</span></td>
+                                </tr>
+                            `;
+                            historyTable.insertAdjacentHTML('beforeend', tr);
+                        });
+                    }
+                }
+            } catch (err) {
+                console.error("Error loading account data:", err);
+            }
+        }
+
+        // Return Book
+        async function returnBook(borrowId) {
+            try {
+                const response = await fetch(`${API_BASE}/borrow/${borrowId}/return`, {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    if (data.fine > 0) {
+                        showToast(`Book returned! Late fine generated: ₹${data.fine} (Overdue: ${data.overdue_days} days).`, "warning");
+                    } else {
+                        showToast("Book returned successfully with zero fines!", "success");
+                    }
+                    await fetchMemberData();
+                    await fetchBooks();
+                } else {
+                    showToast(data.detail || "Could not return book.", "error");
+                }
+            } catch (err) {
+                showToast("Connection error while returning.", "error");
+            }
+        }
+
+        // Librarian panel data (Metrics and popular lists)
+        async function fetchLibrarianData() {
+            try {
+                // 1. Get statistics
+                const statsResp = await fetch(`${API_BASE}/admin/statistics`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (statsResp.ok) {
+                    const stats = await statsResp.json();
+                    document.getElementById("statBooks").textContent = stats.total_books;
+                    document.getElementById("statMembers").textContent = stats.total_members;
+                    document.getElementById("statActive").textContent = stats.active_borrowings;
+                    document.getElementById("statOverdue").textContent = stats.overdue_borrowings;
+                }
+
+                // 2. Get popular books
+                const popResp = await fetch(`${API_BASE}/admin/most-borrowed-books`, {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                const popTable = document.getElementById("popularBooksTable");
+                popTable.innerHTML = "";
+
+                if (popResp.ok) {
+                    const pops = await popResp.json();
+                    if (pops.length === 0) {
+                        popTable.innerHTML = `<tr><td colspan="3" style="text-align:center;">No borrowing data found.</td></tr>`;
+                    } else {
+                        pops.forEach(row => {
+                            const tr = `
+                                <tr>
+                                    <td>#${row.book_id}</td>
+                                    <td><strong>${row.title}</strong></td>
+                                    <td>🔥 ${row.borrow_count} times</td>
+                                </tr>
+                            `;
+                            popTable.insertAdjacentHTML('beforeend', tr);
+                        });
+                    }
+                }
+            } catch (err) {
+                console.error("Error loading dashboard statistics:", err);
+            }
+        }
+
+        // Handle Add Book
+        async function handleAddBook(e) {
+            e.preventDefault();
+            const title = document.getElementById("addBookTitle").value;
+            const author = document.getElementById("addBookAuthor").value;
+            const isbn = document.getElementById("addBookIsbn").value;
+            const pages = parseInt(document.getElementById("addBookPages").value) || null;
+            const total_copies = parseInt(document.getElementById("addBookCopies").value);
+            const category_id = parseInt(document.getElementById("addBookCategory").value);
+
+            try {
+                const response = await fetch(`${API_BASE}/books/`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ title, author, isbn, pages, total_copies, category_id })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    showToast("Book saved successfully!", "success");
+                    document.getElementById("addBookForm").reset();
+                    await fetchBooks();
+                    await fetchLibrarianData();
+                } else {
+                    showToast(data.detail || "Could not save book.", "error");
+                }
+            } catch (err) {
+                showToast("Connection error while adding book.", "error");
+            }
+        }
+
+        // Handle Add Category
+        async function handleAddCategory(e) {
+            e.preventDefault();
+            const name = document.getElementById("addCategoryName").value;
+
+            try {
+                const response = await fetch(`${API_BASE}/categories/`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ name })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    showToast("Category created successfully!", "success");
+                    document.getElementById("addCategoryForm").reset();
+                    await fetchCategories();
+                    await fetchLibrarianData();
+                } else {
+                    showToast(data.detail || "Could not create category.", "error");
+                }
+            } catch (err) {
+                showToast("Connection error while adding category.", "error");
+            }
+        }
+    </script>
+</body>
+</html>

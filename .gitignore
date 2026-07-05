@@ -1,0 +1,19 @@
+# Python virtual environment
+.venv/
+venv/
+ENV/
+
+# Environment variables (contains passwords!)
+.env
+
+# Pycache / Python bytecode
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest cache
+.pytest_cache/
+
+# IDE files
+.vscode/
+.idea/
