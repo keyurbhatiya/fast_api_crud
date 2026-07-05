@@ -64,6 +64,55 @@ library_management_fastapi_crud/
 
 ---
 
+## API Endpoints
+
+All routes are versioned and prefixed with `/api/v1`.
+
+### 🔐 Authentication (`/api/v1/auth`)
+| Method | Endpoint | Description | Access Control |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/v1/auth/register` | Register a new user account | Public |
+| `POST` | `/api/v1/auth/login` | Authenticate user credentials and return a JWT access token | Public |
+| `GET` | `/api/v1/auth/me` | Fetch profile details of the currently logged-in user | Authenticated User |
+
+### 📚 Book Management (`/api/v1/books`)
+| Method | Endpoint | Description | Access Control |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/v1/books/` | Create a new book entry | Admin / Librarian |
+| `GET` | `/api/v1/books/` | List and search books (supports filters: `search`, `category_id`, `available_only`, `skip`, `limit`) | Public |
+| `GET` | `/api/v1/books/{book_id}` | Fetch details of a single book by ID | Public |
+| `GET` | `/api/v1/books/isbn/{isbn}` | Fetch details of a single book by ISBN | Public |
+| `PATCH` | `/api/v1/books/{book_id}` | Partially update a book's metadata | Admin / Librarian |
+| `DELETE` | `/api/v1/books/{book_id}` | Remove a book entry from the library | Admin Only |
+
+### 🏷️ Category Management (`/api/v1/categories`)
+| Method | Endpoint | Description | Access Control |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/v1/categories/` | Create a new category | Admin / Librarian |
+| `GET` | `/api/v1/categories/` | List all categories | Public |
+| `GET` | `/api/v1/categories/{category_id}` | Fetch category details and all associated books (nested list) | Public |
+| `PATCH` | `/api/v1/categories/{category_id}` | Update category name | Admin / Librarian |
+| `DELETE` | `/api/v1/categories/{category_id}` | Delete a category and cascade delete all its books | Admin Only |
+
+### ⏳ Borrow & Return (`/api/v1/borrow`)
+| Method | Endpoint | Description | Access Control |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/v1/borrow/{book_id}` | Borrow an available copy of a book | Authenticated User |
+| `POST` | `/api/v1/borrow/{borrow_id}/return` | Return a borrowed book and calculate late fines if applicable | Authenticated User |
+| `GET` | `/api/v1/borrow/my-active` | List all active borrowings for the logged-in user | Authenticated User |
+| `GET` | `/api/v1/borrow/my-history` | Fetch complete borrowing history for the logged-in user | Authenticated User |
+
+### 📊 Admin Reports & Stats (`/api/v1/admin`)
+| Method | Endpoint | Description | Access Control |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/admin/users` | List all registered users | Admin Only |
+| `GET` | `/api/v1/admin/borrowings` | List all borrow records across the system (paginated) | Admin / Librarian |
+| `GET` | `/api/v1/admin/overdue` | List all currently active overdue loans | Admin / Librarian |
+| `GET` | `/api/v1/admin/statistics` | Retrieve dashboard totals (total books, members, active loans, overdue) | Admin Only |
+| `GET` | `/api/v1/admin/most-borrowed-books` | Retrieve top popular books ranked by borrow counts | Admin / Librarian |
+
+---
+
 ## Getting Started
 
 ### 1. Prerequisites
